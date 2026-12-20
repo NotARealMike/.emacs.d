@@ -54,6 +54,13 @@
     delete-trailing-whitespace-mode
     delete-trailing-whitespace-mode)
   (global-delete-trailing-whitespace-mode 1)
+  ;; Do not delete trailing lines in narrowed buffers
+  (defun nrm/preserve-trailing-lines-when-narrowed (orig-fun &rest args)
+    (let ((delete-trailing-lines (if (buffer-narrowed-p)
+                                     nil
+                                   delete-trailing-lines)))
+      (apply orig-fun args)))
+  (advice-add 'delete-trailing-whitespace :around #'nrm/preserve-trailing-lines-when-narrowed)
   (which-key-mode 1)
   (add-to-list 'default-frame-alist '(alpha . (95 . 80)))
   ;; MacOS-specific configuration
